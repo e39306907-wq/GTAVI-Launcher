@@ -2,17 +2,25 @@
 
 A simple Windows launcher that starts a configured GTA VI executable.
 
-This repository does **not** include GTA VI or bypass game ownership. Configure the real installed game's executable path before running it.
+This repository does **not** include GTA VI or bypass game ownership. Place the licensed game executable next to `GTAVILauncher.exe` and name it `GTA6.exe`, or edit `launcher.json` with your own path.
 
 ## Configuration
 
-Edit `launcher.json`:
+```json
+{
+  "ExecutablePath": "GTA6.exe",
+  "Arguments": "",
+  "WorkingDirectory": ""
+}
+```
+
+Relative paths are resolved from the launcher directory. Absolute Windows paths are also supported:
 
 ```json
 {
   "ExecutablePath": "C:\\Games\\GTA VI\\GTA6.exe",
   "Arguments": "",
-  "WorkingDirectory": ""
+  "WorkingDirectory": "C:\\Games\\GTA VI"
 }
 ```
 
