@@ -17,7 +17,8 @@ internal static class Program
     {
         try
         {
-            var settingsPath = Path.Combine(AppContext.BaseDirectory, "launcher.json");
+            var launcherDirectory = AppContext.BaseDirectory;
+            var settingsPath = Path.Combine(launcherDirectory, "launcher.json");
 
             if (!File.Exists(settingsPath))
             {
@@ -49,6 +50,11 @@ internal static class Program
                 return;
             }
 
+            if (!Path.IsPathRooted(executablePath))
+            {
+                executablePath = Path.Combine(launcherDirectory, executablePath);
+            }
+
             executablePath = Path.GetFullPath(executablePath);
             if (!File.Exists(executablePath))
             {
@@ -60,13 +66,19 @@ internal static class Program
             {
                 FileName = executablePath,
                 Arguments = settings?.Arguments ?? string.Empty,
-                UseShellExecute = true
+                UseShellExecute = true,
+                WorkingDirectory = Path.GetDirectoryName(executablePath)!
             };
 
             var workingDirectory = settings?.WorkingDirectory?.Trim();
             if (!string.IsNullOrWhiteSpace(workingDirectory))
             {
-                startInfo.WorkingDirectory = Environment.ExpandEnvironmentVariables(workingDirectory);
+                workingDirectory = Environment.ExpandEnvironmentVariables(workingDirectory);
+                if (!Path.IsPathRooted(workingDirectory))
+                {
+                    workingDirectory = Path.Combine(launcherDirectory, workingDirectory);
+                }
+                startInfo.WorkingDirectory = Path.GetFullPath(workingDirectory);
             }
 
             Process.Start(startInfo);
